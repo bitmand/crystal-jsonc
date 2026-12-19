@@ -1,0 +1,4 @@
+{
+  // an object with nothing but a comma in it is not an empty object
+  ,
+}

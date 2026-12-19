@@ -1,0 +1,10 @@
+/* before the document */
+{ /* after the opening brace */
+  /* before a key */ "a" /* after a key */ : /* before a value */ 1 /* after a value */ , /* after a comma */
+  "b": [ /* inside an array */ 1 /* between */ , /* elements */ 2 /* before the closing bracket */ ],
+  "c": { "d": /**/ null /**/ }, // an empty block comment is still a comment
+  "e": /* a comment that
+          spans several
+          lines */ "x", // and a line comment just before the closing brace
+}
+// after the document

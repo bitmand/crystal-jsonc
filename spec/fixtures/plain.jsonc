@@ -1,0 +1,10 @@
+{
+  "string": "no comments here",
+  "number": -12.5e3,
+  "integer": 0,
+  "true": true,
+  "false": false,
+  "null": null,
+  "array": [1, "two", [3], {"four": 4}],
+  "object": {"nested": {"deep": [true, null]}}
+}

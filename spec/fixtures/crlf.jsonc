@@ -1,0 +1,5 @@
+{
+  // this file uses CRLF line endings
+  "a": 1, // and a trailing comma below
+  "b": [2,],
+}

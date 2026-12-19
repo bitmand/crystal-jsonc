@@ -1,0 +1,16 @@
+{
+  // See https://aka.ms/tsconfig to read more about this file
+  "compilerOptions": {
+    "target": "es2020" /* Set the JavaScript language version. */,
+    "module": "esnext",
+    "lib": ["es2020", "dom",],
+    // "strict": true,
+    // "noEmit": true,
+    "paths": {
+      "@app/*": ["./src/*",],
+      "@test/*": ["./spec/*"],
+    },
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules",], // never compiled
+}

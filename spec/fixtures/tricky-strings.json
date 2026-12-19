@@ -1,0 +1,16 @@
+{
+  "url": "https://example.com/a//b?x=1&y=2",
+  "not_a_comment": "/* nor is this */ // or this",
+  "unterminated_looking": "/* and this never closes",
+  "comma": "a,",
+  "trailing_comma_text": "[1,]",
+  "braces": "{,}",
+  "quote": "he said \"hi\" // ok",
+  "backslash": "a\\b",
+  "escaped_backslash_then_quote": "a\\\\",
+  "escapes": "\u00e6\t\r\n\b\f\"\\\/",
+  "unicode": "æøå 日本語 🙂",
+  "key_with_slashes": "a/b//c",
+  "empty": "",
+  "// not a comment": "a key that looks like one"
+}

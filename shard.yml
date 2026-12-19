@@ -1,0 +1,14 @@
+name: jsonc
+version: 0.1.0
+description: |
+  Strip comments and trailing commas from JSON with Comments (JSONC).
+
+authors:
+  - Lasse Brandt Thomsen <lasse@bitmand.dk>
+
+crystal: '>= 1.22.3'
+
+license: MIT
+
+repository: https://github.com/bitmand/crystal-jsonc
+homepage: https://github.com/bitmand/crystal-jsonc

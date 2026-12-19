@@ -1,0 +1,6 @@
+{
+  /* this jsonc file is
+     full of comments */
+  "test": 24,                   // a number
+  "another": "Something Else",  // some text
+}

@@ -1,0 +1,8 @@
+{
+  "object": {},
+  "array": [],
+  "object_with_comment": {},
+  "array_with_comment": [],
+  "nested": [{}, [], {"a": []}],
+  "last": [[]]
+}

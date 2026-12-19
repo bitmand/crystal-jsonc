@@ -1,0 +1,9 @@
+{
+  "object": {},
+  "array": [],
+  "object_with_comment": { /* nothing in here */ },
+  "array_with_comment": [ // nothing in here either
+  ],
+  "nested": [{}, [], {"a": [],},],
+  "last": [[],],
+}

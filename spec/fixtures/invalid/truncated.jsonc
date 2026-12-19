@@ -1,0 +1,3 @@
+{
+  "a": 1,
+  "b": [2, 3, // the file ends before anything is closed

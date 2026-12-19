@@ -1,0 +1,3 @@
+// a JSON document does not have to be an object or an array
+/* it can be a bare scalar, too */
+"just a string" // and comments may follow it
