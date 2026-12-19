@@ -1,5 +1,7 @@
 # jsonc
 
+[![CI](https://github.com/bitmand/crystal-jsonc/actions/workflows/ci.yml/badge.svg)](https://github.com/bitmand/crystal-jsonc/actions/workflows/ci.yml)
+
 Strip comments and trailing commas from [JSON with Comments](https://code.visualstudio.com/docs/languages/json#_json-with-comments)
 so Crystal's standard library can parse it.
 
@@ -74,6 +76,16 @@ Table-driven cases live in `spec/fixtures`: every `name.jsonc` is paired with th
 (checking the parsed result, the preserved byte size, idempotence and per-line
 offsets). Files under `spec/fixtures/invalid` have no pair — each one must stay
 unparseable after stripping.
+
+### Releasing
+
+`shards` resolves dependencies from git tags, so the tag *is* the release.
+
+```sh
+# bump `version:` in shard.yml, commit as "Release v1.2.3", push to main
+git tag -a v1.2.3 -m "v1.2.3"
+git push origin v1.2.3
+```
 
 ## Contributing
 
