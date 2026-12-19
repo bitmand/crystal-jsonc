@@ -1,0 +1,138 @@
+name: Release
+
+# A pushed tag is the release: `shards` resolves dependencies from tags, so the
+# tag is what publishes this shard. This workflow only verifies the tag and
+# hangs the GitHub release notes off it -- it never creates or moves a tag.
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history, so the tagged commit can be located on main.
+          fetch-depth: 0
+
+      - name: Check the tag against shard.yml
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          if ! printf '%s' "$TAG" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::tag '${TAG}' is not v<major>.<minor>.<patch>[-prerelease]"
+            exit 1
+          fi
+          version="${TAG#v}"
+
+          manifest="$(sed -n -E 's/^version:[[:space:]]*"?([^"[:space:]]+)"?[[:space:]]*$/\1/p' shard.yml | head -n 1)"
+          if [ -z "$manifest" ]; then
+            echo "::error file=shard.yml::no 'version:' found in shard.yml"
+            exit 1
+          fi
+          if [ "$manifest" != "$version" ]; then
+            echo "::error file=shard.yml::shard.yml says ${manifest} but the tag is ${TAG}." \
+                 "Shards compares the two when resolving this shard, so they must agree." \
+                 "Fix shard.yml on main, delete this tag, and tag the release commit again."
+            exit 1
+          fi
+
+          prerelease=false
+          case "$version" in
+            *-*) prerelease=true ;;
+          esac
+
+          {
+            echo "version=${version}"
+            echo "prerelease=${prerelease}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "::notice::releasing ${TAG} (prerelease: ${prerelease})"
+
+      - name: Check that the tag is on main
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          if git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "${GITHUB_REF_NAME} is on main"
+          else
+            # Not fatal: the tag already exists by now, and a failed release
+            # would leave it dangling. Maintenance branches land here too.
+            echo "::warning::${GITHUB_REF_NAME} is not an ancestor of main"
+          fi
+
+      - name: Refuse to replace an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "::error::a release for ${TAG} already exists. A published release is" \
+                 "never rewritten: release the next version instead."
+            exit 1
+          fi
+          echo "no release exists for ${TAG} yet"
+
+      # Everything below repeats what ci.yml ran for this commit on main, as a
+      # last check that the tagged tree itself is releasable. Keep these steps
+      # in step with the ones in ci.yml.
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: latest
+
+      - run: crystal --version
+
+      - name: Run specs
+        run: crystal spec --order=random --error-on-warnings
+
+      - name: Check formatting
+        run: crystal tool format --check
+
+      - name: Build API docs
+        run: crystal docs --output=docs
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          args=(--title "${TAG}" --generate-notes --verify-tag)
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          fi
+          gh release create "${TAG}" "${args[@]}"
+
+      - name: Summary
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          {
+            echo "Released **${TAG}**."
+            echo
+            echo 'Depend on it with:'
+            echo
+            echo '```yaml'
+            echo 'dependencies:'
+            echo '  jsonc:'
+            echo '    github: bitmand/crystal-jsonc'
+            echo "    version: ~> ${VERSION}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
