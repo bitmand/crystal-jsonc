@@ -1,0 +1,20 @@
+version: 2
+
+updates:
+  # Keeps the actions used by .github/workflows up to date. Shards are not
+  # covered: Dependabot has no Crystal ecosystem, and this shard has no
+  # dependencies of its own anyway.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    labels:
+      - dependencies
+    groups:
+      # One pull request for all of them rather than one each.
+      actions:
+        patterns:
+          - "*"
